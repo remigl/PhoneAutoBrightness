@@ -1,0 +1,24 @@
+name: Publication v0.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 61e96428af50d540c02e0394a12598b65f0b2fbd
+          persist-credentials: false
+      - name: Vérifier et publier l’APK signé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '0f74c0bb1046b63e8343ff76e4bf00b5dc9d35f87d3223c79768cd3c02e49438  dist/PhoneAutoBrightness.apk' | sha256sum -c -
+          gh release create v0.1 dist/PhoneAutoBrightness.apk --target "$(git rev-parse HEAD)" --title 'PhoneAutoBrightness v0.1' --prerelease --notes 'Version expérimentale pour Android 8 ou plus récent. Téléchargez PhoneAutoBrightness.apk dans Assets. Après installation, touchez Activer et autorisez la modification des réglages système. APK signé avec une clé de test. Tests sur téléphone et mesures de consommation à réaliser.'
+          gh release view v0.1 --json url,assets,isDraft
+          gh release download v0.1 --pattern PhoneAutoBrightness.apk --dir /tmp/verification
+          cmp dist/PhoneAutoBrightness.apk /tmp/verification/PhoneAutoBrightness.apk
