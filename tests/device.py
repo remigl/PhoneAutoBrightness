@@ -20,7 +20,7 @@ def button(name):
         raise RuntimeError("Bouton indisponible : "+name)
     x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
     shell("input","tap",str((x+r)//2),str((y+b)//2))
-    time.sleep(2)
+    time.sleep(8)
 
 shell("am","start","-W","-n","fr.phoneauto.brightness/.Home")
 before=read()

@@ -25,3 +25,29 @@ class Tests {
         check(learn(19,80)==20 && learn(-18,-50)==-20 && learn(0,20)==5)
     }
 }
+
+class SubscriptionTests {
+    @Test fun changeOnlySensorRemainsSubscribed(){
+        var calls = 0
+        val sensor = Subscription({ ++calls == 1 }, { error("Arrêt inattendu") })
+        for (rate in listOf(120000,500000,120000,800000)) check(sensor.request(rate,true))
+        check(calls == 1)
+    }
+    @Test fun continuousSensorRejectsDoubleRegistration(){
+        var active = false
+        val sensor = Subscription({ if(active) false else { active = true; true } }, {active=false})
+        for(rate in listOf(120000,500000,120000)) check(sensor.request(rate,false) && active)
+        sensor.stop()
+        check(!active)
+    }
+    @Test fun rejectedRateRestoresPrevious(){
+        val attempts = mutableListOf<Int>()
+        val sensor = Subscription({ attempts.add(it); it == 120000 }, {})
+        check(sensor.request(120000,false))
+        repeat(5) { check(sensor.request(500000,false)) }
+        check(attempts == listOf(120000,500000,120000))
+    }
+    @Test fun unavailableSensor(){
+        check(!Subscription({false},{}).request(120000,true))
+    }
+}

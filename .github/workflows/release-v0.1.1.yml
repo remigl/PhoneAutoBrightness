@@ -1,0 +1,23 @@
+name: Publication v0.1.1
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.1.1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Vérifier et publier l’APK signé
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '323b354164a5faf9571cedc722ddc24ad6dd1db1b81a3f59f4ee85095da02f9a  dist/PhoneAutoBrightness.apk' | sha256sum -c -
+          gh release create v0.1.1 dist/PhoneAutoBrightness.apk --target "$(git rev-parse HEAD)" --title 'PhoneAutoBrightness v0.1.1' --prerelease --notes 'Correction de la désactivation après quelques secondes. Installez cet APK par-dessus la v0.1. Huit tests unitaires réussis. Validation sur appareil à confirmer.'
+          gh release view v0.1.1 --json url,assets,isDraft
+          gh release download v0.1.1 --pattern PhoneAutoBrightness.apk --dir /tmp/verification
+          cmp dist/PhoneAutoBrightness.apk /tmp/verification/PhoneAutoBrightness.apk

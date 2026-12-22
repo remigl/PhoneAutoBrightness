@@ -75,7 +75,10 @@ class Control:Service(), SensorEventListener {
     private var filter=Filter()
     private var expected=-1
     private var goal=0
-    private var period=0
+    private val subscription = Subscription(
+        { us -> sensors.registerListener(this, light, us) },
+        { sensors.unregisterListener(this) }
+    )
     private var hot=false
     private var thermalCleanup:(()->Unit)?=null
     private var hold=false
@@ -167,8 +170,7 @@ class Control:Service(), SensorEventListener {
     private fun resumeSensor(){
         h.removeCallbacksAndMessages(null)
         hold=false; pending=false
-        sensors.unregisterListener(this)
-        period=0
+        subscription.stop()
         filter=Filter()
         Live.lux=Float.NaN
         if(!allowed()) return Live.show(if(hot) "Pause thermique" else "En veille")
@@ -186,10 +188,9 @@ class Control:Service(), SensorEventListener {
             fast -> 120000
             else -> 500000
         }
-        if(period!=us) {
-            period=us
-            if(!sensors.registerListener(this,light,us)) return fail("Capteur inaccessible")
-        }
+        val onChange = light?.reportingMode == Sensor.REPORTING_MODE_ON_CHANGE
+        if (!subscription.request(us, onChange)) return fail("Capteur inaccessible")
+        if (onChange) return
         if(fast) { h.removeCallbacks(slow); h.postDelayed(slow,3500) }
     }
     override fun onAccuracyChanged(s:Sensor?,a:Int) {}
@@ -240,7 +241,7 @@ class Control:Service(), SensorEventListener {
     }
     override fun onDestroy(){
         Live.running=false
-        sensors.unregisterListener(this)
+        subscription.stop()
         thermalCleanup?.invoke()
         runCatching { unregisterReceiver(screen) }
         contentResolver.unregisterContentObserver(settings)

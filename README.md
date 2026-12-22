@@ -1,8 +1,8 @@
 # PhoneAutoBrightness
 
-Application Android native en français, hors ligne, pour ajuster la luminosité globale selon la lumière ambiante. Version expérimentale 0.1 pour Android 8 et suivants (minSdk 26, cible 35). Aucun essai physique à ce stade.
+Application Android native en français, hors ligne, pour ajuster la luminosité globale selon la lumière ambiante. Version expérimentale 0.1.1 pour Android 8 et suivants (minSdk 26, cible 35). Aucun essai physique à ce stade.
 
-[APK de test signé](dist/PhoneAutoBrightness.apk) · 37 327 octets · SHA-256 `0f74c0bb1046b63e8343ff76e4bf00b5dc9d35f87d3223c79768cd3c02e49438`
+[APK de test signé](dist/PhoneAutoBrightness.apk) · 41423 octets · SHA-256 `323b354164a5faf9571cedc722ddc24ad6dd1db1b81a3f59f4ee85095da02f9a`
 
 ## Prise en main
 
@@ -16,7 +16,7 @@ Application Android native en français, hors ligne, pour ajuster la luminosité
 
 Le réglage de fenêtre ne couvre que l’activité visible. Les tâches différées ne permettent pas de répondre aux changements soudains. Le service de premier plan suit les événements du capteur et les changements de réglage, même quand une autre activité est visible. Il passe Android en mode manuel après sauvegarde. Aucun réveil programmé, verrou de veille ou accès réseau. Une notification est fournie au système, dont la visibilité dépend des réglages Android.
 
-La période demandée passe de 120 ms à 500 ms après 3,5 s de stabilité, ou 800 ms en économie d’énergie. Le matériel décide de la cadence effective. Le capteur est libéré écran éteint. L’hystérésis s’adapte au bruit relatif des petites fluctuations. Cette auto-calibration logicielle ne mesure pas l’erreur absolue du capteur. Les mesures impossibles sont rejetées et les changements rapprochés regroupés avant une rampe de 85 ms par pas. Une pointe plausible et isolée peut encore provoquer un ajustement.
+Les capteurs sur changement conservent un seul abonnement. Pour les capteurs continus, la période demandée passe de 120 ms à 500 ms après 3,5 s de stabilité, ou 800 ms en économie d’énergie. Le matériel décide de la cadence effective. Le capteur est libéré écran éteint. L’hystérésis s’adapte au bruit relatif des petites fluctuations. Cette auto-calibration logicielle ne mesure pas l’erreur absolue du capteur. Les mesures impossibles sont rejetées et les changements rapprochés regroupés avant une rampe de 85 ms par pas. Une pointe plausible et isolée peut encore provoquer un ajustement.
 
 Android ne fournit pas l’auteur d’une écriture de luminosité. Une correction externe peut donc être apprise par erreur. L’apprentissage est suspendu en économie d’énergie. Une seconde réactivation du mode natif en moins d’une minute arrête le pilotage et conserve le choix Android. À partir d’Android 10, un état thermique sévère suspend les mesures. Les limites matérielles et thermiques restent applicables.
 
@@ -44,7 +44,7 @@ Résultat dans `app/build/outputs/apk/debug/app-debug.apk`. Pour une diffusion, 
 
 ## Validation
 
-Quatre tests JUnit couvrent monotonie, bornes, filtrage et apprentissage. Pour le test fonctionnel, utiliser un appareil de développement déverrouillé avec capteur, permission accordée, application désactivée et bouton visible. Exécuter `python3 tests/device.py` avec ADB sur le poste. Le script modifie temporairement la luminosité et contrôle service, mode et restauration. ADB sert uniquement aux essais.
+Huit tests JUnit couvrent monotonie, bornes, filtrage et apprentissage. Pour le test fonctionnel, utiliser un appareil de développement déverrouillé avec capteur, permission accordée, application désactivée et bouton visible. Exécuter `python3 tests/device.py` avec ADB sur le poste. Le script modifie temporairement la luminosité et contrôle service, mode et restauration. ADB sert uniquement aux essais.
 
 À vérifier physiquement sur chaque modèle avant diffusion :
 
