@@ -5,6 +5,7 @@ plugins {
 android {
     namespace 'fr.phoneauto.brightness'
     compileSdk 35
+    kotlinOptions { jvmTarget = "1.8" }
     defaultConfig {
         applicationId 'fr.phoneauto.brightness'
         minSdk 26
